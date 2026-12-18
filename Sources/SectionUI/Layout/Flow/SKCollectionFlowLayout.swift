@@ -250,7 +250,30 @@ open class SKCollectionFlowLayout: UICollectionViewFlowLayout, SKCDelegateObserv
     open override func invalidationContext(forBoundsChange newBounds: CGRect) -> UICollectionViewLayoutInvalidationContext {
         layoutStore = .init(attributes: [])
         layoutTempStore = nil
-        return super.invalidationContext(forBoundsChange: newBounds)
+        let context = super.invalidationContext(forBoundsChange: newBounds)
+        if shouldInvalidateFlowLayoutDelegateMetrics(forBoundsChange: newBounds),
+           let flowContext = context as? UICollectionViewFlowLayoutInvalidationContext {
+            flowContext.invalidateFlowLayoutDelegateMetrics = true
+            flowContext.invalidateFlowLayoutAttributes = true
+        }
+        return context
+    }
+
+    private func shouldInvalidateFlowLayoutDelegateMetrics(forBoundsChange newBounds: CGRect) -> Bool {
+        guard let currentSize = collectionView?.bounds.size else {
+            return false
+        }
+        switch scrollDirection {
+        case .vertical:
+            return currentSize.width != newBounds.width
+                || (oldBounds.size != .zero && oldBounds.width != newBounds.width)
+        case .horizontal:
+            return currentSize.height != newBounds.height
+                || (oldBounds.size != .zero && oldBounds.height != newBounds.height)
+        @unknown default:
+            return currentSize != newBounds.size
+                || (oldBounds.size != .zero && oldBounds.size != newBounds.size)
+        }
     }
     
     open override func invalidationContext(forPreferredLayoutAttributes preferredAttributes: UICollectionViewLayoutAttributes, withOriginalAttributes originalAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutInvalidationContext {

@@ -1,6 +1,6 @@
 # SectionUI Skill Version
 
-Current version: `v2.5.11`.
+Current version: `v2.5.12`.
 
 Canonical source: `SectionUI.skills/SKILL.md` frontmatter `metadata.version`.
 
